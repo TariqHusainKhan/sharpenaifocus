@@ -1,0 +1,85 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>SharpenFocus · License issuer</title>
+<style>
+  body { margin: 0; background: #050b05; color: #d8c89c; font: 15px/1.5 "Helvetica Neue", Arial, sans-serif; }
+  .wrap { max-width: 620px; margin: 0 auto; padding: 32px 20px; }
+  h1 { color: #f6c58c; font-size: 26px; margin: 0 0 6px; }
+  p.n { color: #8a8061; font-size: 13px; }
+  label { display: block; margin: 14px 0 4px; font: 600 11px ui-monospace, Menlo, monospace; letter-spacing: .2em; text-transform: uppercase; color: #a6f03c; }
+  input, select, textarea { width: 100%; box-sizing: border-box; padding: 9px; background: #040904; border: 1px solid #22341c; color: #f6c58c; border-radius: 4px; font: 14px ui-monospace, Menlo, monospace; }
+  button { margin-top: 16px; padding: 10px 16px; background: #a6f03c; color: #061005; border: 0; border-radius: 4px; font: 700 12px ui-monospace, Menlo, monospace; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
+  .err { color: #ff7a5c; }
+  .chk { display: flex; gap: 8px; align-items: center; margin-top: 14px; }
+  .chk input { width: auto; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>SharpenFocus license issuer</h1>
+  <p class="n">Runs entirely on your computer. Nothing is uploaded. Open this file in Chrome, choose your private key file, fill in the buyer, and copy the email.</p>
+
+  <label>Private key file (license-private-key.json)</label>
+  <input type="file" id="keyfile" accept=".json,application/json">
+
+  <label>Buyer email (from the Razorpay payment)</label>
+  <input id="email" type="email" placeholder="buyer@example.com">
+
+  <label>Plan</label>
+  <select id="plan">
+    <option value="month">1 Month (31 days)</option>
+    <option value="year" selected>1 Year (366 days)</option>
+    <option value="life">Lifetime</option>
+  </select>
+  <div class="chk"><input type="checkbox" id="student"><span>Student plan (you checked their college email or ID)</span></div>
+
+  <button id="go">Create key</button>
+  <p id="err" class="err"></p>
+
+  <label>Email to send</label>
+  <textarea id="out" rows="14" readonly></textarea>
+  <button id="copy">Copy email</button>
+</div>
+<script>
+const DAYS = { month: 31, year: 366, life: 0 };
+const NAMES = { month: "1 Month", year: "1 Year", life: "Lifetime" };
+const $ = (id) => document.getElementById(id);
+const b64u = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+let jwk = null;
+
+$("keyfile").onchange = async (e) => {
+  try { jwk = JSON.parse(await e.target.files[0].text()); if (!jwk.d) throw 0; $("err").textContent = ""; }
+  catch { jwk = null; $("err").textContent = "That isn't a private key file."; }
+};
+
+$("go").onclick = async () => {
+  if (!jwk) return $("err").textContent = "Choose your private key file first.";
+  const email = $("email").value.trim(), plan = $("plan").value, now = Date.now(), d = DAYS[plan];
+  if (!email) return $("err").textContent = "Add the buyer's email.";
+  $("err").textContent = "";
+  const key = await crypto.subtle.importKey("jwk", jwk, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  const payload = { v: 1, p: plan, e: email, x: d ? now + d * 86400000 : 0, s: $("student").checked ? 1 : 0, i: b64u(crypto.getRandomValues(new Uint8Array(4))), t: now };
+  const body = b64u(new TextEncoder().encode(JSON.stringify(payload)));
+  const sig = new Uint8Array(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, new TextEncoder().encode(body)));
+  const lic = `SF1-${body}.${b64u(sig)}`;
+  const until = d ? `It's valid until ${new Date(payload.x).toDateString()}.` : "It never expires.";
+  $("out").value = `Subject: Your SharpenFocus Pro key
+
+Hi,
+
+Thank you for getting SharpenFocus Pro${payload.s ? " (student plan)" : ""}. Here is your ${NAMES[plan]} key:
+
+${lic}
+
+To activate: click the SharpenFocus icon in Chrome, open "Settings & filters", scroll to Pro, paste the key and press Activate. You can use the same key on your other computers. ${until}
+
+Stay indistractable.
+SharpenFocus`;
+};
+
+$("copy").onclick = () => navigator.clipboard.writeText($("out").value);
+</script>
+</body>
+</html>

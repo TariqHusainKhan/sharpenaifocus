@@ -1,10 +1,18 @@
-import { getState, randomQuote, today } from "./shared.js";
+import { getState, randomQuote, bumpDay, dayStats, scheduleActive } from "./shared.js";
 
 const $ = (id) => document.getElementById(id);
 const quote = randomQuote();
-const site = new URLSearchParams(location.search).get("site");
+const params = new URLSearchParams(location.search);
+const site = params.get("site");
+const reason = params.get("r") || "site";
+// Why this page is showing, for blocks that don't depend on a session.
+const REASONS = {
+  adult: "The adult content filter is on. You're better than this.",
+  gambling: "The gambling filter is on. Keep your money and your focus.",
+  shorts: "Short videos are blocked. One more scroll is never just one."
+};
 
-$("site").textContent = site ? `${site} / blocked` : "Blocked";
+$("site").textContent = site ? `${reason === "keyword" ? `"${site}"` : site} / blocked` : "Blocked";
 
 // Fill the page with FOCUS FOCUS, enough to cover any window size.
 function fillTexture() {
@@ -39,9 +47,7 @@ $("progress").textContent = `0 / ${NEEDED}`;
 $("recommit").onsubmit = async (e) => {
   e.preventDefault();
   if (!done()) return;
-  const s = await getState();
-  const stats = s.stats.day === today() ? s.stats : { day: today(), resisted: 0 };
-  await chrome.storage.local.set({ stats: { day: stats.day, resisted: stats.resisted + 1 } });
+  await bumpDay("r");
   const tab = await chrome.tabs.getCurrent();
   chrome.tabs.update(tab.id, { url: "chrome://newtab" });
 };
@@ -55,10 +61,13 @@ const fmt = (ms) => {
 async function tick() {
   const s = await getState();
   const el = $("remaining");
-  if (s.session) el.textContent = `${fmt(s.session.endsAt - Date.now())} left in your ${s.session.mode === "nuclear" ? "nuclear " : ""}deep work session`;
+  if (REASONS[reason]) el.textContent = REASONS[reason];
+  else if (reason === "allow") el.textContent = "Study mode: only your allowed sites are open right now.";
+  else if (s.session) el.textContent = `${fmt(s.session.endsAt - Date.now())} left in your ${s.session.mode === "nuclear" ? "nuclear " : ""}deep work session`;
   else if (s.alwaysOn) el.textContent = "This site is on your always-blocked list.";
+  else if (scheduleActive(s)) el.textContent = "Blocked by your focus schedule.";
   else el.textContent = "Your session is over. Well done.";
-  const n = s.stats.day === today() ? s.stats.resisted : 0;
+  const n = dayStats(s.history).r;
   $("resisted").textContent = n ? `You've pulled yourself back ${n} time${n === 1 ? "" : "s"} today.` : "";
 }
 tick();

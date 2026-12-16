@@ -15,3 +15,5 @@ captures/
 # OS
 .DS_Store
 Thumbs.db
+# Never commit license signing keys
+*private-key*.json

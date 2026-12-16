@@ -39,3 +39,7 @@ footer { display: flex; justify-content: space-between; align-items: center; pad
 footer .note { margin: 0; }
 .donate { color: var(--peach); text-decoration: none; font: 700 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; padding: 6px 10px; border: 1px solid var(--line); border-radius: 4px; }
 .donate:hover { border-color: var(--peach); }
+.today { margin: 0 2px 8px; }
+.foot-link { color: var(--neon); text-decoration: none; font: 700 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+.donate.is-pro { background: var(--neon); color: #061005; border-color: var(--neon); }
+.error a { color: var(--neon); }

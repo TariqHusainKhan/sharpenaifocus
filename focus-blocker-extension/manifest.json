@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "SharpenFocus",
-  "version": "1.0.0",
-  "description": "Block distracting sites during deep work. Timed sessions, nuclear mode and a password lock to keep you on task.",
+  "version": "1.1.0",
+  "description": "Block distracting sites, adult content and Shorts. Deep work sessions, schedules, study mode, streaks and a password lock.",
   "permissions": [
     "storage",
     "declarativeNetRequest",
@@ -41,5 +41,9 @@
       ]
     }
   ],
-  "short_name": "SharpenFocus"
+  "short_name": "SharpenFocus",
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  }
 }

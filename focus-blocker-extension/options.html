@@ -1,0 +1,119 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SharpenFocus · Settings & Pro</title>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="page.css">
+<link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="wrap">
+    <div class="top"><img src="icons/48.png" width="36" height="36" alt="">SHARPENFOCUS <span id="plan-pill" class="pill">FREE</span></div>
+
+    <!-- Stats -->
+    <section class="panel" id="stats">
+      <p class="eyebrow">Your focus</p>
+      <div class="tiles">
+        <div class="tile"><b id="st-today">0m</b><span>Deep work today</span></div>
+        <div class="tile"><b id="st-streak">0</b><span>Day streak</span></div>
+        <div class="tile"><b id="st-resisted">0</b><span>Pulled back today</span></div>
+        <div class="tile pro-only"><b id="st-week">0m</b><span>Last 7 days</span></div>
+      </div>
+      <div class="pro-only">
+        <div id="chart" class="chart" aria-label="Deep work minutes, last 14 days"></div>
+        <p class="note" id="st-best"></p>
+      </div>
+      <p class="upsell free-only">Go Pro to see your 14-day chart, weekly total and best streak.</p>
+    </section>
+
+    <!-- Filters -->
+    <section class="panel">
+      <p class="eyebrow">Filters <span class="muted">· always on, even outside sessions</span></p>
+      <label class="switch"><input type="checkbox" id="f-adult"><span><b>Adult content filter</b> Blocks adult sites and forces SafeSearch on Google, Bing and DuckDuckGo. Free for everyone.</span></label>
+      <label class="switch"><input type="checkbox" id="f-shorts" data-pro><span><b>Shorts & Reels blocker <i class="tag">PRO</i></b> Blocks YouTube Shorts, Instagram Reels and Facebook Reels, but keeps the rest of each site.</span></label>
+      <label class="switch"><input type="checkbox" id="f-gambling" data-pro><span><b>Gambling & betting filter <i class="tag">PRO</i></b> Blocks betting, fantasy, rummy and poker sites.</span></label>
+    </section>
+
+    <!-- Keywords -->
+    <section class="panel">
+      <p class="eyebrow">Blocked keywords <span id="kw-count" class="muted"></span></p>
+      <p class="note">Any web address containing one of these words is blocked during sessions, schedules and always-on blocking.</p>
+      <form id="kw-form" class="row"><input id="kw-input" placeholder="e.g. memes" autocomplete="off" maxlength="40"><button class="btn">Add</button></form>
+      <p id="kw-error" class="error" hidden></p>
+      <ul id="kw-list" class="chips"></ul>
+    </section>
+
+    <!-- Schedules -->
+    <section class="panel">
+      <p class="eyebrow">Focus schedule <i class="tag">PRO</i></p>
+      <p class="note">Your block list turns on by itself at these times. Times that end before they start run past midnight.</p>
+      <form id="sc-form" class="sched">
+        <div class="days" id="sc-days"></div>
+        <input type="time" id="sc-start" value="09:00" required>
+        <span class="muted">to</span>
+        <input type="time" id="sc-end" value="17:00" required>
+        <button class="btn" data-pro>Add</button>
+      </form>
+      <p id="sc-error" class="error" hidden></p>
+      <ul id="sc-list" class="rows"></ul>
+    </section>
+
+    <!-- Study mode -->
+    <section class="panel">
+      <p class="eyebrow">Study mode <i class="tag">PRO</i></p>
+      <label class="switch"><input type="checkbox" id="allow-mode" data-pro><span><b>Only allow these sites while blocking is on</b> Everything else is blocked. Great for exams: keep just your course site, docs and notes.</span></label>
+      <form id="al-form" class="row"><input id="al-input" placeholder="e.g. wikipedia.org" autocomplete="off"><button class="btn" data-pro>Allow</button></form>
+      <p id="al-error" class="error" hidden></p>
+      <ul id="al-list" class="chips"></ul>
+    </section>
+
+    <!-- Backup -->
+    <section class="panel">
+      <p class="eyebrow">Backup <i class="tag">PRO</i></p>
+      <p class="note">Save your lists, keywords, schedules and filters to a file, and load them on another computer. Your password and license aren't included.</p>
+      <div class="row">
+        <button id="export" class="btn ghost" data-pro>Export settings</button>
+        <label class="btn ghost" id="import-label" data-pro>Import settings<input type="file" id="import" accept="application/json" hidden data-pro></label>
+      </div>
+      <p id="backup-msg" class="note" hidden></p>
+    </section>
+
+    <!-- Pro -->
+    <section class="panel pro" id="pro">
+      <div id="pro-active" hidden>
+        <p class="eyebrow">SharpenFocus Pro</p>
+        <h2>You're Pro. <em>Thank you.</em></h2>
+        <p id="lic-info" class="note"></p>
+      </div>
+      <div id="pro-buy">
+        <p class="eyebrow">SharpenFocus Pro</p>
+        <h2>Everything. <em>For less than a samosa a week.</em></h2>
+        <ul class="perks">
+          <li>Unlimited blocked sites and keywords <span class="muted" id="free-limits"></span></li>
+          <li>Focus schedules that switch on by themselves</li>
+          <li>Study mode: allow only the sites you need</li>
+          <li>Shorts & Reels blocker, gambling filter</li>
+          <li>14-day focus chart, weekly total, best streak</li>
+          <li>Backup and restore your setup</li>
+          <li>No ads, no tracking, no account. Ever.</li>
+        </ul>
+        <div class="plans" id="plans"></div>
+        <p class="eyebrow student">Student? Pay less.</p>
+        <div class="plans" id="student-plans"></div>
+        <p class="note">Student plans: pay on the student page and give your college email or student ID. Your key comes once it's checked, usually within a day.</p>
+      </div>
+      <form id="key-form" class="stack">
+        <p class="eyebrow" id="key-label">Have a license key?</p>
+        <textarea id="key-input" data-buy rows="2" placeholder="Paste your key: SF1-…" spellcheck="false"></textarea>
+        <p id="key-error" class="error" hidden></p>
+        <div class="row"><button class="btn" id="key-activate">Activate</button><button type="button" id="key-remove" class="btn ghost" hidden>Remove key</button></div>
+        <p class="note">After you pay, your key is emailed to the address you gave on the payment page. Keys work offline on this browser and on your other computers.</p>
+      </form>
+    </section>
+    <p class="small"><a href="donate.html">Support page</a> · Everything stays on this device.</p>
+  </div>
+  <script type="module" src="options.js"></script>
+</body>
+</html>
