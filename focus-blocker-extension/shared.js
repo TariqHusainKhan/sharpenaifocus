@@ -1,5 +1,12 @@
-// Shared helpers used by the popup, blocked page and background worker.
-export const DEFAULTS = { sites: [], alwaysOn: false, session: null, account: null, stats: { day: "", resisted: 0 } };
+// Shared helpers used by the popup, options page, blocked page and background worker.
+import { parseLicense, isActive } from "./license.js";
+
+export const DEFAULTS = {
+  sites: [], alwaysOn: false, session: null, account: null, stats: { day: "", resisted: 0 },
+  // v1.1
+  keywords: [], adultFilter: false, gamblingFilter: false, shortsBlock: false,
+  schedules: [], allowMode: false, allowlist: [], license: null, history: {}
+};
 
 // Quotes chosen for having a reliable source. Commonly misattributed quotes are left out on purpose.
 export const QUOTES = [
@@ -41,10 +48,23 @@ export function normalizeDomain(input) {
 export async function getState() {
   const s = await chrome.storage.local.get(DEFAULTS);
   if (s.session && s.session.endsAt <= Date.now()) s.session = null;
+  s.lic = s.license ? await parseLicense(s.license) : null;
+  s.pro = isActive(s.lic);
   return s;
 }
 
-export const isBlocking = (state) => state.alwaysOn || !!state.session;
+// Schedules are Pro. Each is { days: [0-6, Sunday = 0], start, end } in minutes after midnight.
+// An end before the start runs past midnight into the next day.
+export function scheduleActive(state, now = new Date()) {
+  if (!state.pro) return false;
+  const day = now.getDay(), mins = now.getHours() * 60 + now.getMinutes();
+  const prev = (day + 6) % 7;
+  return (state.schedules || []).some(s => s.start < s.end
+    ? s.days.includes(day) && mins >= s.start && mins < s.end
+    : (s.days.includes(day) && mins >= s.start) || (s.days.includes(prev) && mins < s.end));
+}
+
+export const isBlocking = (state) => state.alwaysOn || !!state.session || scheduleActive(state);
 export const isNuclear = (state) => !!(state.session && state.session.mode === "nuclear");
 
 // Local account: the password is stored only as a salted PBKDF2 hash.
@@ -68,4 +88,32 @@ export async function checkLogin(account, username, password) {
   return (await derive(password, fromHex(account.salt))) === account.hash;
 }
 
-export function today() { return new Date().toISOString().slice(0, 10); }
+// Local calendar date, so the day rolls over at the user's midnight.
+export function dayKey(d = new Date()) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+export const today = () => dayKey();
+
+// Daily history: { "YYYY-MM-DD": { f: focus minutes, r: times pulled back } }, last 120 days.
+export async function bumpDay(field, n = 1) {
+  const { history = {} } = await chrome.storage.local.get("history");
+  const k = today();
+  history[k] = { f: 0, r: 0, ...history[k] };
+  history[k][field] += n;
+  const keep = Object.keys(history).sort().slice(-120);
+  await chrome.storage.local.set({ history: Object.fromEntries(keep.map(d => [d, history[d]])) });
+}
+
+export function dayStats(history, offset = 0) {
+  const d = new Date(); d.setDate(d.getDate() - offset);
+  return { day: dayKey(d), f: 0, r: 0, ...(history || {})[dayKey(d)] };
+}
+
+// Consecutive days with at least one focus minute, counting today if it already has one.
+export function streak(history) {
+  let n = 0, i = dayStats(history, 0).f > 0 ? 0 : 1;
+  while (dayStats(history, i).f > 0) { n++; i++; }
+  return n;
+}
+
+export const fmtMinutes = (m) => m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? ` ${m % 60}m` : ""}` : `${m}m`;

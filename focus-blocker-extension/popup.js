@@ -1,4 +1,5 @@
-import { getState, normalizeDomain, isBlocking, isNuclear, createAccount, checkLogin, randomQuote, sameText, today } from "./shared.js";
+import { getState, normalizeDomain, isBlocking, isNuclear, createAccount, checkLogin, randomQuote, sameText, dayStats, streak, fmtMinutes } from "./shared.js";
+import { FREE_LIMITS } from "./config.js";
 
 const $ = (id) => document.getElementById(id);
 let timer = null;
@@ -33,8 +34,10 @@ async function render() {
   $("nuclear-note").hidden = !nuclear;
   $("running-label").textContent = nuclear ? "Nuclear deep work" : "In deep work";
   $("count").textContent = state.sites.length ? `(${state.sites.length})` : "";
-  const resisted = state.stats.day === today() ? state.stats.resisted : 0;
-  $("today").textContent = resisted ? `Pulled back ${resisted}× today` : "";
+  const d = dayStats(state.history), st = streak(state.history);
+  $("today").textContent = [st ? `🔥 ${st}-day streak` : "", d.f ? `${fmtMinutes(d.f)} today` : "", d.r ? `${d.r}× pulled back` : ""].filter(Boolean).join(" · ");
+  $("go-pro").textContent = state.pro ? "PRO" : "⚡ Go Pro";
+  $("go-pro").className = "donate" + (state.pro ? " is-pro" : "");
   renderBlockCurrent(state);
 
   clearInterval(timer);
@@ -87,9 +90,21 @@ async function renderBlockCurrent(state) {
   btn.textContent = `+ Block ${domain}`;
   btn.onclick = async () => {
     const s = await getState();
+    if (!(await canAddSite(s))) return;
     if (!s.sites.includes(domain)) await chrome.storage.local.set({ sites: [...s.sites, domain] });
     render();
   };
+}
+
+// Free plan: up to FREE_LIMITS.sites sites. Sites added before the limit existed are kept.
+async function canAddSite(s) {
+  if (s.pro || s.sites.length < FREE_LIMITS.sites) return true;
+  $("error").hidden = false;
+  $("error").innerHTML = "";
+  const a = document.createElement("a");
+  a.href = "options.html#pro"; a.target = "_blank"; a.textContent = "Go Pro for unlimited sites.";
+  $("error").append(`The free plan blocks up to ${FREE_LIMITS.sites} sites. `, a);
+  return false;
 }
 
 // Run an action straight away if nothing is being blocked, otherwise make the user earn it.
@@ -139,6 +154,7 @@ $("add-form").onsubmit = async (e) => {
   $("error").hidden = !!domain;
   if (!domain) { $("error").textContent = "That doesn't look like a website. Try something like youtube.com"; return; }
   const s = await getState();
+  if (!(await canAddSite(s))) return;
   if (!s.sites.includes(domain)) await chrome.storage.local.set({ sites: [...s.sites, domain] });
   $("site-input").value = "";
   render();

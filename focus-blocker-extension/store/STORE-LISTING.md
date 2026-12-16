@@ -75,3 +75,39 @@ Certify all three statements: not sold to third parties, not used for unrelated 
 - Visibility: Public
 - Regions: All regions
 - Pricing: Free (the donate button links to an external payment page)
+
+---
+
+# v1.1 update (submit after v1.0 is approved)
+
+**Summary** (max 132 characters):
+Block distracting sites, adult content and Shorts. Deep work sessions, schedules, study mode, streaks and a password lock.
+
+**Add to the description, after "A BLOCKED PAGE THAT PULLS YOU BACK":**
+
+FILTERS
+• Adult content filter with forced SafeSearch on Google, Bing and DuckDuckGo. Free for everyone.
+• Block any web address that contains a keyword, like "memes" or "trailer".
+
+TRACK YOUR FOCUS
+• Deep work minutes, a daily streak and how often you pulled yourself back.
+
+SHARPENFOCUS PRO (optional, from ₹49)
+• Unlimited sites and keywords (free: 10 sites, 3 keywords).
+• Focus schedules that switch blocking on by themselves.
+• Study mode: allow only the sites you need, block everything else.
+• Shorts & Reels blocker and a gambling and betting filter.
+• 14-day focus chart, weekly total, best streak.
+• Backup and restore your setup.
+• Student prices from ₹149 a year.
+Pro is bought on an external Razorpay page and unlocked with a license key. Everything else stays free.
+
+**Replace the "FREE" paragraph with:**
+FREE AT ITS CORE
+Sessions, nuclear mode, the lock, the blocked page and the adult filter are free forever. Pro adds power features for a small price, with a student discount.
+
+**Privacy practices tab changes:**
+- `storage` justification: add "filters, keywords, schedules, focus history and an optional license key".
+- Data usage: still only "Authentication information". The license key is checked on the device and never sent.
+
+**Distribution → Pricing:** keep "Free". In "Contains in-app purchases" (if shown), answer Yes: Pro is sold on an external payment page.
