@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">SharpenFocus</string>
+    <string name="service_label">SharpenFocus blocker</string>
+    <string name="service_description">SharpenFocus uses this service to see which app is open and which website address is shown in your browser, so it can show the block screen for apps, sites and keywords you chose to block. It does not collect, store or share what you type or what is on your screen. Nothing leaves your phone.</string>
+</resources>

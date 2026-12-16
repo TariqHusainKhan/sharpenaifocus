@@ -1,0 +1,26 @@
+/* SharpenFocus brand tokens, shared by every extension page */
+[hidden] { display: none !important; }
+:root {
+  --bg: #050b05;
+  --panel: #0b160b;
+  --panel-2: #0f1d0f;
+  --line: #22341c;
+  --peach: #f6c58c;
+  --neon: #a6f03c;
+  --neon-dim: #6f8f3a;
+  --text: #d8c89c;
+  --muted: #8a8061;
+  --danger: #ff7a5c;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --sans: "Helvetica Neue", Inter, Arial, system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+.eyebrow { font: 600 11px var(--mono); letter-spacing: .3em; text-transform: uppercase; color: var(--neon); margin: 0 0 10px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 14px; border-radius: 4px; border: 1px solid var(--neon); background: var(--neon); color: #061005; font: 700 12px var(--mono); letter-spacing: .12em; text-transform: uppercase; cursor: pointer; text-decoration: none; box-shadow: 0 0 14px rgba(166,240,60,.3); }
+.btn.ghost { background: transparent; color: var(--neon); box-shadow: none; }
+.btn.danger { background: var(--danger); border-color: var(--danger); box-shadow: 0 0 14px rgba(255,122,92,.3); }
+.btn:disabled { opacity: .4; cursor: not-allowed; box-shadow: none; }
+input, textarea { width: 100%; padding: 9px 10px; border-radius: 4px; border: 1px solid var(--line); background: #040904; color: var(--peach); font: 14px var(--sans); }
+input::placeholder, textarea::placeholder { color: #4d5a3c; }
+input:focus, textarea:focus { outline: none; border-color: var(--neon-dim); box-shadow: 0 0 0 1px var(--neon-dim); }

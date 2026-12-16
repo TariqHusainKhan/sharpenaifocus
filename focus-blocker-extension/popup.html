@@ -1,0 +1,103 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <div class="brand"><img src="icons/32.png" alt="" width="22" height="22"><span>SHARPENFOCUS</span></div>
+    <span id="status" class="pill">OFF</span>
+  </header>
+
+  <!-- First run: disclosure + local lock -->
+  <section id="setup" hidden>
+    <p class="eyebrow">Set up your lock</p>
+    <h2>Make it hard to quit on yourself.</h2>
+    <p class="note">You'll need this username and password to end a session early or unblock a site. Everything stays on this device. Nothing is sent anywhere. There's no reset, so choose something you'll remember.</p>
+    <form id="setup-form" class="stack">
+      <input id="setup-user" placeholder="Username" autocomplete="off" required>
+      <input id="setup-pass" type="password" placeholder="Password (8+ characters)" autocomplete="new-password" required>
+      <input id="setup-pass2" type="password" placeholder="Repeat password" autocomplete="new-password" required>
+      <p id="setup-error" class="error" hidden></p>
+      <button type="submit" class="btn">Create lock</button>
+    </form>
+  </section>
+
+  <div id="main" hidden>
+    <section id="session-box" class="card">
+      <div id="idle">
+        <p class="eyebrow">Deep work session</p>
+        <div class="durations">
+          <button class="dur" data-min="60"><b>1</b><span>hour</span></button>
+          <button class="dur" data-min="120"><b>2</b><span>hours</span></button>
+          <button class="dur" data-min="180"><b>3</b><span>hours</span></button>
+        </div>
+        <div class="row">
+          <input id="custom-min" type="number" min="1" max="720" placeholder="Custom minutes">
+          <button id="start-custom" class="btn ghost">Start</button>
+        </div>
+        <label class="check"><input type="checkbox" id="nuclear"><span><b>Nuclear mode.</b> No way to stop early, not even with your password.</span></label>
+      </div>
+
+      <div id="nuclear-confirm" hidden>
+        <p class="eyebrow danger-text">Nuclear mode</p>
+        <p class="warn">For the next <b id="nc-duration"></b> you can't end the session or remove sites. Your password won't help.</p>
+        <div class="row">
+          <button id="nc-go" class="btn danger">Lock me in</button>
+          <button id="nc-cancel" class="btn ghost">Cancel</button>
+        </div>
+      </div>
+
+      <div id="running" hidden>
+        <p class="eyebrow" id="running-label">In deep work</p>
+        <p id="countdown">00:00:00</p>
+        <div class="bar"><i id="bar-fill"></i></div>
+        <button id="stop" class="btn ghost">End session early</button>
+        <p id="nuclear-note" class="note" hidden>Nuclear mode is on. The only way out is through.</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="list-head">
+        <p class="eyebrow">Blocked sites <span id="count" class="count"></span></p>
+        <button id="block-current" class="link" hidden></button>
+      </div>
+      <form id="add-form" class="row">
+        <input id="site-input" placeholder="e.g. youtube.com" autocomplete="off">
+        <button type="submit" class="btn">Add</button>
+      </form>
+      <p id="error" class="error" hidden></p>
+      <ul id="site-list"></ul>
+      <label class="check"><input type="checkbox" id="always-on"><span>Block these sites all the time</span></label>
+    </section>
+
+    <footer>
+      <span id="today" class="note"></span>
+      <a id="donate" class="donate" href="donate.html" target="_blank">♥ Support</a>
+    </footer>
+  </div>
+
+  <!-- Unlock challenge -->
+  <section id="unlock" hidden>
+    <p class="eyebrow">Unlock</p>
+    <h2 id="unlock-reason"></h2>
+    <p class="note">Take a breath. If this is really needed, prove it.</p>
+    <form id="unlock-form" class="stack">
+      <input id="unlock-user" placeholder="Username" autocomplete="off">
+      <input id="unlock-pass" type="password" placeholder="Password" autocomplete="off">
+      <p class="note">Then type this out exactly. No pasting.</p>
+      <blockquote id="unlock-quote"></blockquote>
+      <textarea id="unlock-typed" rows="5" placeholder="Type the quote here"></textarea>
+      <p id="unlock-error" class="error" hidden></p>
+      <div class="row">
+        <button id="unlock-cancel" type="button" class="btn">Stay focused</button>
+        <button type="submit" class="btn ghost">Unlock</button>
+      </div>
+    </form>
+  </section>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

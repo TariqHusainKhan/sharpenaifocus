@@ -1,0 +1,43 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>SharpenFocus</title>
+<link rel="stylesheet" href="blocked.css">
+</head>
+<body>
+  <div class="texture" id="texture" aria-hidden="true"></div>
+  <div class="scrim" aria-hidden="true"></div>
+
+  <!-- I AM INDISTRACTABLE on all four sides -->
+  <div class="edge top">I AM INDISTRACTABLE</div>
+  <div class="edge bottom">I AM INDISTRACTABLE</div>
+  <div class="edge left"><span>I AM INDISTRACTABLE</span></div>
+  <div class="edge right"><span>I AM INDISTRACTABLE</span></div>
+
+  <main>
+    <p class="meta"><span class="brand"><i class="dot"></i>SHARPENFOCUS</span><span id="site"></span></p>
+
+    <p class="affirm">I am extremely and completely focused on finishing my current task, then it's impossible for me to pay attention to anyone or anything on this planet.</p>
+    <p class="mode">I AM IN DEEP WORK MODE</p>
+    <p id="remaining" class="remaining"></p>
+
+    <form id="recommit" class="card">
+      <p class="eyebrow">RECOMMIT</p>
+      <label for="typed">Type <b>I AM INDISTRACTABLE</b> 10 times to get back to work.</label>
+      <textarea id="typed" rows="5" placeholder="I AM INDISTRACTABLE&#10;I AM INDISTRACTABLE&#10;…"></textarea>
+      <div class="actions">
+        <span id="progress" class="progress"></span>
+        <button type="submit" id="go" disabled>I'm back to work</button>
+      </div>
+    </form>
+    <p id="resisted" class="resisted"></p>
+
+    <figure class="quote">
+      <blockquote id="quote"></blockquote>
+      <figcaption><span id="author"></span><span id="source"></span></figcaption>
+    </figure>
+  </main>
+  <script type="module" src="blocked.js"></script>
+</body>
+</html>
